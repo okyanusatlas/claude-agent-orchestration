@@ -1,0 +1,7 @@
+# @devops summary
+
+- Started: 2026-05-16
+- Files created: 6
+- Resources defined: 1x Lambda (nodejs20.x, arm64, UrlShortenerApi), 1x DynamoDB table (UrlShortenerLinks, on-demand, PK=code), 1x HTTP API (API Gateway v2, $default stage, catch-all route), 1x S3 bucket (BlockPublicAccess.BLOCK_ALL, OAC-only access), 1x CloudFront distribution (OAC, SPA error responses for 403/404), 1x IAM policy (GetItem/PutItem/Query scoped to table ARN)
+- Key files: output/infra/lib/url-shortener-stack.ts, output/infra/bin/app.ts, output/infra/DEPLOYMENT.md, output/infra/package.json
+- Notes: (1) BASE_URL env var is set to a placeholder string at synth time because the CloudFront domain name is only known after the first deploy — DEPLOYMENT.md instructs the human to update it post-deploy via `aws lambda update-function-configuration` or a redeployment. (2) The backend uses an in-memory Map and does NOT talk to DynamoDB yet; the table is provisioned for future wiring — this PoC limitation is clearly documented in DEPLOYMENT.md. (3) Lambda asset path is `../backend/dist` (relative to the CDK app root at synth time, i.e., the `output/infra/` directory) — the human must run `npm run build` in `output/backend/` before deploying. (4) CloudFront OAC uses the modern S3BucketOrigin.withOriginAccessControl API (aws-cdk-lib >= 2.150), not the deprecated OAI approach. (5) Region is eu-west-1 as specified in PLAN.md. Account ID must be supplied via AWS CLI profile or CDK_DEFAULT_ACCOUNT env var at deploy time.
